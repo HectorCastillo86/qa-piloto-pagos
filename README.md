@@ -57,6 +57,15 @@ propia de este repo está en `.qa/policy.yml`:
 
 El veredicto aparece como el check **`certificar / veredicto`** y como comentario en el PR.
 
+### Regla de rama `qa-certificacion`
+
+En `main`, `develop` y `release/**`:
+
+- Todo cambio entra por pull request; no hay push directo, force push ni borrado de la rama.
+- El check `certificar / veredicto` es obligatorio: sin certificado, GitHub no permite el merge.
+- Las conversaciones del PR deben quedar resueltas.
+- Aprobaciones requeridas: 0 mientras el piloto tenga un solo responsable; subir a 1 cuando se sume el equipo.
+
 Los archivos `.github/workflows/qa-*.md` son agentes de GitHub Agentic Workflows: no corren hasta
 compilarlos con `gh extension install github/gh-aw && gh aw compile`.
 
