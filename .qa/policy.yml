@@ -1,0 +1,52 @@
+# Política de certificación QA del piloto (se combina con qa-platform/policy/defaults.yml).
+# Stack: Java 21 + Maven + Spring Boot 4 + SQLite, levantado con Docker compose.
+
+project:
+  stacks: [{stack: java, dir: "."}]
+
+jira:
+  # Piloto: aún sin proyecto Jira conectado. Cuando exista, ponga true y use la clave en rama y PR
+  # (feature/PAY-123-descripcion).
+  require_key: false
+
+# ── Aplicación efímera: API, DAST, rendimiento y esquema de la BD ────────────
+app:
+  start_command: docker compose up -d --build --wait
+  base_url: http://localhost:8080
+  health_url: http://localhost:8080/actuator/health
+  startup_timeout: 300
+  openapi_url: http://localhost:8080/v3/api-docs
+  schemathesis_checks: not_a_server_error
+
+# ── Base de datos SQLite (sin herramienta de migraciones) ─────────────────────
+database:
+  engine: sqlite
+  sqlite:
+    schema_source: file                  # schema.sql + data.sql, como los ejecuta Spring al arrancar
+    schema_file: src/main/resources/schema.sql
+    data_file: src/main/resources/data.sql
+    compose_service: app
+    container_path: /data/pagos.db
+    schema_changes: block_destructive
+    seed_rows: 2000
+  checks_file: src/test/resources/qa/reglas-datos.sql
+  explain_file: src/test/resources/qa/consultas-criticas.sql
+
+# ── Riesgo, mutación y rendimiento ────────────────────────────────────────────
+risk:
+  critical_paths: ["src/main/java/cl/acme/pagos/cuotas/**", "src/main/java/cl/acme/pagos/pagos/**",
+                   "src/main/java/cl/acme/pagos/rut/**"]
+
+mutation:
+  min_score: 70
+  blocking: false                        # medir 2–4 semanas antes de bloquear
+
+perf:
+  script: perf/smoke.js
+  max_p95_regression_pct: 15
+
+coverage:
+  exclude: ["**/config/**", "**/*Application.java"]
+
+security:
+  dast: true
