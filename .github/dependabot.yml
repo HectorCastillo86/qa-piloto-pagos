@@ -1,9 +1,13 @@
 version: 2
+# cooldown: espera unos días antes de proponer una versión recién publicada, para no adoptar
+# un paquete comprometido o defectuoso el mismo día de su lanzamiento (regla de Semgrep).
 updates:
   - package-ecosystem: maven
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       spring:
         patterns: ["org.springframework*", "org.springdoc*"]
@@ -11,7 +15,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
