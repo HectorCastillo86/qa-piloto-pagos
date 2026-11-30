@@ -7,6 +7,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,7 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 /** Prueba de integración: la aplicación completa en un puerto aleatorio con una base SQLite propia. */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "spring.datasource.url=jdbc:sqlite:target/it-${random.uuid}.db?foreign_keys=on&busy_timeout=5000")
+        properties = "spring.datasource.url=jdbc:sqlite:target/it-${random.uuid}.db?foreign_keys=on&busy_timeout=5000&journal_mode=WAL&transaction_mode=IMMEDIATE")
 class ApiIT {
 
     @Value("${local.server.port}")
@@ -64,6 +69,21 @@ class ApiIT {
         assertThat(get("/api/clientes/5126663-3").statusCode()).isEqualTo(404);
         assertThat(get("/api/pagos/999999").statusCode()).isEqualTo(404);
         assertThat(get("/api/pagos/abc").statusCode()).isEqualTo(400);
+    }
+
+    /** Pagos simultáneos: cada uno lee el cliente y luego escribe; ninguno debe fallar por SQLITE_BUSY. */
+    @Test
+    void pagosConcurrentesNoFallan() throws Exception {
+        List<Future<Integer>> respuestas = new ArrayList<>();
+        try (ExecutorService hilos = Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 80; i++) {
+                String json = "{\"rut\": \"11111111-1\", \"monto\": " + (50000 + i) + ", \"cuotas\": 6}";
+                respuestas.add(hilos.submit(() -> post("/api/pagos", json).statusCode()));
+            }
+        }
+        for (Future<Integer> respuesta : respuestas) {
+            assertThat(respuesta.get()).isEqualTo(201);
+        }
     }
 
     @Test

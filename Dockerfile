@@ -9,6 +9,7 @@ RUN mvn -B -ntp -DskipTests package
 FROM eclipse-temurin:21-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
+    && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --home /app pagos \
     && mkdir -p /data && chown pagos /data

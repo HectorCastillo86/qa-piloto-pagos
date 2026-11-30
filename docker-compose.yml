@@ -4,7 +4,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:sqlite:/data/pagos.db?foreign_keys=on&busy_timeout=5000&journal_mode=WAL"
+      SPRING_DATASOURCE_URL: "jdbc:sqlite:/data/pagos.db?foreign_keys=on&busy_timeout=5000&journal_mode=WAL&transaction_mode=IMMEDIATE"
     volumes:
       - pagos-data:/data
     healthcheck:
