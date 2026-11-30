@@ -86,6 +86,24 @@ class ApiIT {
         }
     }
 
+    /** Un Content-Type no soportado o mal formado es error del cliente (4xx), nunca 500. */
+    @Test
+    void multipartSinBoundaryNoEsErrorDelServidor() throws Exception {
+        HttpResponse<String> alta = http.send(HttpRequest.newBuilder(uri("/api/clientes"))
+                        .header("Content-Type", "multipart/form-data")
+                        .POST(HttpRequest.BodyPublishers.ofString("x"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(alta.statusCode()).isEqualTo(415);
+
+        HttpResponse<String> consulta = http.send(HttpRequest.newBuilder(uri("/api/clientes/11111111-1"))
+                        .header("Content-Type", "multipart/form-data")
+                        .GET()
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(consulta.statusCode()).isEqualTo(200);
+    }
+
     @Test
     void saludYContrato() throws Exception {
         assertThat(get("/actuator/health").body()).contains("UP");
