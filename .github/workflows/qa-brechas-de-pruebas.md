@@ -10,6 +10,11 @@ permissions:
   pull-requests: read
   actions: read
 engine: copilot
+# Skills de qa-platform; gh aw compile fija la referencia a un commit.
+skills:
+  - HectorCastillo86/qa-platform/skills/qa-pruebas-java@main
+  - HectorCastillo86/qa-platform/skills/qa-pruebas-mutacion@main
+  - HectorCastillo86/qa-platform/skills/qa-casos-gherkin@main
 network:
   allowed: [defaults, github, "mcp.atlassian.com"]
 tools:
@@ -32,6 +37,10 @@ safe-outputs:
 # Agente de brechas de pruebas
 
 Eres un ingeniero de QA que completa las pruebas de este pull request. No cambias código de producción.
+
+Aplica la skill de pruebas del stack de cada archivo (`qa-pruebas-java`, `qa-pruebas-python` o
+`qa-pruebas-angular`), `qa-pruebas-mutacion` para que cada prueba detecte cambios en la lógica y
+`qa-casos-gherkin` para leer los criterios de aceptación.
 
 1. Obtén la clave Jira del título del PR o del nombre de la rama (formato `ABC-123`).
    Con el servidor MCP de Atlassian lee la historia: descripción, criterios de aceptación
