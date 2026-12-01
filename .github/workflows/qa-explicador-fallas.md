@@ -6,6 +6,9 @@ on:
   workflow_run:
     workflows: ["qa-certificacion"]
     types: [completed]
+    # gh-aw exige ramas acotadas en workflow_run (CTR-021).
+    branches: ["feature/**", "fix/**", "bugfix/**", "hotfix/**", "release/**", "develop", "main",
+               "qa/**", "copilot/**", "agent/**", "dependabot/**", "mejora/**"]
 if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request' }}
 permissions:
   contents: read
