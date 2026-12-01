@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  issues: read
   actions: read
 engine: copilot
 # Skills de qa-platform; gh aw compile fija la referencia a un commit.
@@ -25,6 +26,8 @@ tools:
 mcp-servers:
   atlassian:
     url: "https://mcp.atlassian.com/v1/mcp"
+    # Opcional: sin ROVO_MCP_TOKEN el agente sigue sin la historia de Jira.
+    required: false
     headers:
       Authorization: "Basic ${{ secrets.ROVO_MCP_TOKEN }}"
 safe-outputs:
