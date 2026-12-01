@@ -26,6 +26,8 @@ tools:
 mcp-servers:
   atlassian:
     url: "https://mcp.atlassian.com/v1/mcp"
+    # Opcional: sin ROVO_MCP_TOKEN el agente sigue sin la historia de Jira.
+    required: false
     headers:
       Authorization: "Basic ${{ secrets.ROVO_MCP_TOKEN }}"
 safe-outputs:
