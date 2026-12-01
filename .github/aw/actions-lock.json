@@ -1,0 +1,34 @@
+{
+  "entries": {
+    "HectorCastillo86/qa-platform/skills/qa-casos-gherkin@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-casos-gherkin",
+      "version": "main",
+      "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "HectorCastillo86/qa-platform/skills/qa-diagnostico-certificacion@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-diagnostico-certificacion",
+      "version": "main",
+      "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "HectorCastillo86/qa-platform/skills/qa-pruebas-java@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-java",
+      "version": "main",
+      "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "HectorCastillo86/qa-platform/skills/qa-pruebas-mutacion@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-mutacion",
+      "version": "main",
+      "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "HectorCastillo86/qa-platform/skills/qa-revision-practicas@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-revision-practicas",
+      "version": "main",
+      "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "github/gh-aw-actions/setup@v1.2.2": {
+      "repo": "github/gh-aw-actions/setup",
+      "version": "v1.2.2",
+      "sha": "53d0749e19424a918acd82b4d140264ce48f2f14"
+    }
+  }
+}

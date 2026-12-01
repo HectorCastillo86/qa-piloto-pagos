@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  issues: read
 engine: copilot
 # Skills de qa-platform; gh aw compile fija la referencia a un commit.
 skills:
