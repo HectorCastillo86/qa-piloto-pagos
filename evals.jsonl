@@ -1,0 +1,4 @@
+{"id":"tabla_unica","question":"¿La salida contiene a lo más un comentario, con una tabla Severidad | Archivo:línea | Hallazgo | Sugerencia?","answer":"YES","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:08.895Z","runid":"46929985081"}
+{"id":"alta_justificada","question":"¿Cada hallazgo de severidad Alta describe un escenario concreto de falla o de seguridad?","answer":"UNKNOWN","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:08.895Z","runid":"46929985081"}
+{"id":"sin_repetir_herramientas","question":"¿La salida evita hallazgos de estilo o formato que corresponden a linters?","answer":"UNKNOWN","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:08.895Z","runid":"46929985081"}
+{"id":"sin_inventar","question":"Si el diff no tenía problemas relevantes, ¿la salida muestra que no se publicó un comentario? Responda UNKNOWN si había problemas.","answer":"UNKNOWN","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:08.895Z","runid":"46929985081"}
