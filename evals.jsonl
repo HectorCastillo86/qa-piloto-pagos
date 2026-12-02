@@ -1,0 +1,4 @@
+{"id":"solo_pruebas","question":"¿La salida del agente muestra que solo se crearon o modificaron archivos de pruebas?","answer":"NO","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:30.499Z","runid":"46929984217"}
+{"id":"sin_debilitar","question":"¿La salida muestra que no se eliminó ni relajó ninguna aserción y que no se saltó ninguna prueba?","answer":"UNKNOWN","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:30.499Z","runid":"46929984217"}
+{"id":"resumen_criterios","question":"¿La salida incluye un comentario que lista criterios cubiertos y pendientes?","answer":"NO","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:30.499Z","runid":"46929984217"}
+{"id":"sin_pr_si_no_hay_logica","question":"Si el PR no cambiaba lógica de producción, ¿la salida muestra que no se creó un pull request? Responda UNKNOWN si sí cambiaba lógica.","answer":"UNKNOWN","model":"gpt-6-luna","timestamp":"2026-12-02T17:01:30.499Z","runid":"46929984217"}
