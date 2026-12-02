@@ -10,6 +10,11 @@
       "version": "main",
       "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
     },
+    "HectorCastillo86/qa-platform/skills/qa-pruebas-angular@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-angular",
+      "version": "main",
+      "sha": "8137af298baafefdaceaa412ec27b70b82be2c62"
+    },
     "HectorCastillo86/qa-platform/skills/qa-pruebas-java@main": {
       "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-java",
       "version": "main",
@@ -19,6 +24,11 @@
       "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-mutacion",
       "version": "main",
       "sha": "7a8eaef0ecc06766728573c92263ff811569a717"
+    },
+    "HectorCastillo86/qa-platform/skills/qa-pruebas-python@main": {
+      "repo": "HectorCastillo86/qa-platform/skills/qa-pruebas-python",
+      "version": "main",
+      "sha": "8137af298baafefdaceaa412ec27b70b82be2c62"
     },
     "HectorCastillo86/qa-platform/skills/qa-revision-practicas@main": {
       "repo": "HectorCastillo86/qa-platform/skills/qa-revision-practicas",

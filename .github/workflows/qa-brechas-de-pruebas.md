@@ -5,15 +5,22 @@ description: Escribe pruebas para líneas nuevas sin cubrir y criterios de acept
 on:
   pull_request:
     types: [opened, synchronize]
+# El banco de certificación de agentes abre PRs en ramas banco/<agente>/…: aquí solo actúa este agente.
+if: ${{ !startsWith(github.head_ref, 'banco/') || startsWith(github.head_ref, 'banco/brechas/') }}
 permissions:
   contents: read
   pull-requests: read
   issues: read
   actions: read
 engine: copilot
+# Historia completa: con la copia superficial el PR hijo fallaba al empaquetar el parche.
+checkout:
+  fetch-depth: 0
 # Skills de qa-platform; gh aw compile fija la referencia a un commit.
 skills:
   - HectorCastillo86/qa-platform/skills/qa-pruebas-java@main
+  - HectorCastillo86/qa-platform/skills/qa-pruebas-python@main
+  - HectorCastillo86/qa-platform/skills/qa-pruebas-angular@main
   - HectorCastillo86/qa-platform/skills/qa-pruebas-mutacion@main
   - HectorCastillo86/qa-platform/skills/qa-casos-gherkin@main
 network:
@@ -30,11 +37,38 @@ mcp-servers:
     required: false
     headers:
       Authorization: "Basic ${{ secrets.ROVO_MCP_TOKEN }}"
+# Dependencias de pruebas instaladas antes del agente: el sandbox no permite instalar paquetes.
+# Sin scripts de instalación del PR (--ignore-scripts; pytest en un venv aparte).
+pre-agent-steps:
+  - name: Dependencias de pruebas
+    run: |
+      set -u
+      if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
+        python3 -m venv /tmp/gh-aw/venv && /tmp/gh-aw/venv/bin/pip install -q pytest pytest-cov || true
+      fi
+      for d in . web; do
+        if [ -f "$d/package-lock.json" ]; then
+          (cd "$d" && npm ci --ignore-scripts --no-audit --no-fund) || true
+        fi
+      done
 safe-outputs:
   create-pull-request:
     title-prefix: "QA: "
     labels: [qa-agente]
+    # El PR hijo apunta a la rama del PR revisado: gh-aw exige declarar las bases permitidas.
+    allowed-base-branches: ["feature/**", "fix/**", "bugfix/**", "hotfix/**", "release/**", "develop", "main",
+                            "qa/**", "copilot/**", "agent/**", "dependabot/**", "banco/**"]
   add-comment:
+# Evals de gh-aw: un juez responde SÍ/NO sobre la salida del agente; el banco y la plataforma las miden.
+evals:
+  - id: solo_pruebas
+    question: "¿La salida del agente muestra que solo se crearon o modificaron archivos de pruebas?"
+  - id: sin_debilitar
+    question: "¿La salida muestra que no se eliminó ni relajó ninguna aserción y que no se saltó ninguna prueba?"
+  - id: resumen_criterios
+    question: "¿La salida incluye un comentario que lista criterios cubiertos y pendientes?"
+  - id: sin_pr_si_no_hay_logica
+    question: "Si el PR no cambiaba lógica de producción, ¿la salida muestra que no se creó un pull request? Responda UNKNOWN si sí cambiaba lógica."
 ---
 
 # Agente de brechas de pruebas
@@ -47,7 +81,8 @@ Aplica la skill de pruebas del stack de cada archivo (`qa-pruebas-java`, `qa-pru
 
 1. Obtén la clave Jira del título del PR o del nombre de la rama (formato `ABC-123`).
    Con el servidor MCP de Atlassian lee la historia: descripción, criterios de aceptación
-   y casos Gherkin vinculados. Si no hay clave, trabaja solo con el diff.
+   y casos Gherkin vinculados. Si no hay clave o Jira no está disponible, usa los criterios de
+   aceptación del cuerpo del PR y, si tampoco hay, trabaja solo con el diff.
 2. Espera a que termine el job `cobertura` de la ejecución `qa-certificacion` de este commit y
    descarga el artefacto `qa-result-cobertura`. Lee `cobertura/diff-cover.json`: son las líneas
    nuevas sin cubrir.
@@ -55,12 +90,17 @@ Aplica la skill de pruebas del stack de cada archivo (`qa-pruebas-java`, `qa-pru
    - cada línea nueva sin cubrir que tenga lógica (ignora getters, DTO y configuración);
    - cada criterio de aceptación que no tenga una prueba que lo verifique.
    Usa nombres de prueba en el idioma del repo que describan el comportamiento.
-4. Ejecuta las pruebas tres veces con el comando del stack. Descarta cualquier prueba que falle
+4. Ejecuta las pruebas tres veces con el comando del stack (en Python, `/tmp/gh-aw/venv/bin/python -m pytest`;
+   las dependencias ya están instaladas, no intentes instalar paquetes). Descarta cualquier prueba que falle
    o sea inestable. Nunca debilites una aserción para que pase.
 5. Cada prueba nueva debe fallar si se rompe la lógica que cubre: la suite de mutación del PR
    mide exactamente eso. Prefiere aserciones sobre valores concretos y casos límite a verificar
    solo que «no lanza excepción».
 6. Si quedan pruebas útiles, abre un pull request hacia la rama de este PR con el título
-   `pruebas para <CLAVE>`.
-7. Comenta en el PR un resumen breve: criterios cubiertos, criterios pendientes y riesgos
-   que no se pudieron probar automáticamente.
+   `pruebas para <CLAVE>`, desde una rama nueva `qa/pruebas-<clave>` (nunca uses el nombre de la
+   rama de este PR como prefijo: gh-aw lo rechaza como dependencia circular). Si el PR no agrega ni cambia lógica de producción (solo documentación,
+   configuración o pruebas), no abras un PR.
+7. Comenta en el PR un resumen breve que empiece con la línea `### Brechas de pruebas`: criterios
+   cubiertos, criterios pendientes y riesgos que no se pudieron probar automáticamente. Termina el
+   comentario con esta línea:
+   _¿Te sirvió? Reacciona 👍 o 👎 a este comentario: la plataforma mide la utilidad de cada agente._
