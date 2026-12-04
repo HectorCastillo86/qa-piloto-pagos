@@ -1,4 +1,4 @@
-# Generado por Action Factory (HectorCastillo86/qa-platform@main). Toda la lógica vive en la plataforma.
+# Generado por Action Factory (HectorCastillo86/qa-platform@v2). Toda la lógica vive en la plataforma.
 name: qa-certificacion
 
 on:
@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   plan:
-    uses: HectorCastillo86/qa-platform/.github/workflows/plan.yml@main
+    uses: HectorCastillo86/qa-platform/.github/workflows/plan.yml@v2
     with:
-      platform-ref: main
+      platform-ref: v2
     secrets:
       QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
 
@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: ${{ fromJson(needs.plan.outputs.suites) }}
-    uses: HectorCastillo86/qa-platform/.github/workflows/suite.yml@main
+    uses: HectorCastillo86/qa-platform/.github/workflows/suite.yml@v2
     with:
       suite: ${{ matrix.suite }}
       stacks: ${{ needs.plan.outputs.stacks }}
@@ -39,7 +39,7 @@ jobs:
       toolchain: ${{ needs.plan.outputs.toolchain }}
       base-ref: ${{ needs.plan.outputs.base_ref }}
       risk-level: ${{ needs.plan.outputs.risk_level }}
-      platform-ref: main
+      platform-ref: v2
     secrets:
       QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -47,27 +47,27 @@ jobs:
 
   cobertura:
     needs: plan
-    uses: HectorCastillo86/qa-platform/.github/workflows/coverage-gate.yml@main
+    uses: HectorCastillo86/qa-platform/.github/workflows/coverage-gate.yml@v2
     with:
       stacks: ${{ needs.plan.outputs.stacks }}
       stack-names: ${{ needs.plan.outputs.stack_names }}
       toolchain: ${{ needs.plan.outputs.toolchain }}
       base-ref: ${{ needs.plan.outputs.base_ref }}
       head-ref: ${{ needs.plan.outputs.head_ref }}
-      platform-ref: main
+      platform-ref: v2
     secrets:
       QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
 
   certificar:
     needs: [plan, suites, cobertura]
     if: always()
-    uses: HectorCastillo86/qa-platform/.github/workflows/certify.yml@main
+    uses: HectorCastillo86/qa-platform/.github/workflows/certify.yml@v2
     with:
       suites: ${{ needs.plan.outputs.suites || '[]' }}
       jira-key: ${{ needs.plan.outputs.jira_key }}
       head-ref: ${{ needs.plan.outputs.head_ref }}
       upstream-failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-      platform-ref: main
+      platform-ref: v2
     secrets:
       QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
       JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
