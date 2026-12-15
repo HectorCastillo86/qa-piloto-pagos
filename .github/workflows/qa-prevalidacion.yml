@@ -1,0 +1,55 @@
+# Prevalidación antes del PR: pruebas unitarias, cobertura y mutación de una rama contra la rama
+# destino, con las mismas reglas que aplicará qa-certificacion en el PR.
+name: qa-prevalidacion
+
+on:
+  push:
+    branches: ["feature/**", "fix/**"]      # ramas que se validan en cada push
+  workflow_dispatch:                         # o a mano: Actions → qa-prevalidacion → Run workflow
+    inputs:
+      base:
+        description: Rama destino del futuro PR
+        default: main
+
+concurrency:
+  group: qa-prevalidacion-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    uses: HectorCastillo86/qa-platform/.github/workflows/plan.yml@main
+    with:
+      platform-ref: main
+    secrets:
+      QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
+
+  cobertura:
+    needs: plan
+    uses: HectorCastillo86/qa-platform/.github/workflows/coverage-gate.yml@main
+    with:
+      stacks: ${{ needs.plan.outputs.stacks }}
+      stack-names: ${{ needs.plan.outputs.stack_names }}
+      toolchain: ${{ needs.plan.outputs.toolchain }}
+      base-ref: ${{ inputs.base || 'main' }}
+      head-ref: ${{ github.ref_name }}
+      platform-ref: main
+    secrets:
+      QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}
+
+  mutacion:
+    needs: plan
+    uses: HectorCastillo86/qa-platform/.github/workflows/suite.yml@main
+    with:
+      suite: mutacion
+      stacks: ${{ needs.plan.outputs.stacks }}
+      stack-names: ${{ needs.plan.outputs.stack_names }}
+      toolchain: ${{ needs.plan.outputs.toolchain }}
+      base-ref: ${{ inputs.base || 'main' }}
+      risk-level: ${{ needs.plan.outputs.risk_level }}
+      platform-ref: main
+    secrets:
+      QA_PLATFORM_TOKEN: ${{ secrets.QA_PLATFORM_TOKEN }}

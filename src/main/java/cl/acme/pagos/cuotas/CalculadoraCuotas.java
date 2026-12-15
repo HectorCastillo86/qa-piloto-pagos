@@ -59,4 +59,12 @@ public class CalculadoraCuotas {
         }
         return new PlanCuotas(tasa, total, List.copyOf(detalle));
     }
+
+    /** Indica si un plan de {@code cuotas} cuotas queda sin interés. */
+    public boolean esSinInteres(int cuotas) {
+        if (cuotas < MIN_CUOTAS || cuotas > MAX_CUOTAS) {
+            return false;
+        }
+        return cuotas <= cuotasSinInteres;
+    }
 }
